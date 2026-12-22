@@ -110,6 +110,35 @@ function criarPrevia(app) {
   return prev;
 }
 
+/* Janelinha vazia para os apps que ainda vêm (só aparece no PC). */
+function criarMolde() {
+  var molde = el("div", "preview preview-soon");
+  molde.setAttribute("aria-hidden", "true");
+
+  var barra = el("div", "preview-bar");
+  barra.appendChild(el("i"));
+  barra.appendChild(el("i"));
+  barra.appendChild(el("i"));
+  barra.appendChild(el("span", "preview-url", "em construção"));
+  molde.appendChild(barra);
+
+  var vista = el("div", "preview-view");
+  var linha = el("p", "molde-texto", "construindo");
+  linha.appendChild(el("span", "us cursor", "_"));
+  vista.appendChild(linha);
+  molde.appendChild(vista);
+  return molde;
+}
+
+/* Atalho de teclado: a tecla A abre o app mais novo. */
+var linkAtalho = "";
+document.addEventListener("keydown", function (e) {
+  if (!linkAtalho || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.repeat) return;
+  var alvo = e.target;
+  if (alvo && (alvo.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(alvo.tagName))) return;
+  if (e.key === "a" || e.key === "A") window.location.href = linkAtalho;
+});
+
 function renderApps() {
   var ul = document.getElementById("apps");
   var primarioFeito = false;
@@ -133,9 +162,14 @@ function renderApps() {
       a.setAttribute("aria-label", "Abrir " + app.nome);
       if (!primarioFeito) {
         a.className = "btn btn-primary";
+        a.setAttribute("aria-keyshortcuts", "A");
+        a.appendChild(el("kbd", "atalho", "A"));
+        linkAtalho = app.link;
         primarioFeito = true;
       }
       li.appendChild(a);
+    } else {
+      li.appendChild(criarMolde());
     }
     ul.appendChild(li);
     revelar(li, i === 0 ? 0 : 60);
