@@ -1,0 +1,112 @@
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface-2: #1f2630;
+  --line: #2d3542; --line-strong: #6b7689;
+  --ink: #e6edf3; --ink-muted: #9aa6b2;
+  --green: #39ff14; --green-hover: #7dff5e; --green-soft: #12301a; --on-green: #0d1117;
+  --info: #58a6ff;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px;
+}
+
+* { box-sizing: border-box; }
+
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 32px 16px;
+}
+
+.us { color: var(--green); }
+.muted { color: var(--ink-muted); }
+a { color: var(--info); }
+
+/* Topo */
+.top { text-align: center; margin-bottom: 32px; }
+.logo { margin: 0 0 8px; font-size: 32px; font-weight: 700; line-height: 1; color: var(--green); }
+.brand { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.tagline { margin: 8px 0 0; color: var(--ink-muted); }
+
+/* Seções */
+section { margin-bottom: 32px; }
+.section-title { margin: 0 0 16px; font-size: 20px; font-weight: 700; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+.list-tight { gap: 12px; }
+
+/* Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card-title { margin: 0; font-size: 18px; font-weight: 700; }
+.card-text { margin: 8px 0 0; color: var(--ink-muted); }
+.card .btn { margin-top: 16px; }
+
+/* Badge */
+.badge {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* Botões */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--ink-muted); }
+.btn svg { flex: none; width: 20px; height: 20px; }
+
+.btn-primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--on-green);
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--green-hover);
+  border-color: var(--green-hover);
+  box-shadow: 0 0 0 3px rgba(57, 255, 20, .22);
+}
+
+.btn[aria-disabled="true"] { opacity: .45; cursor: default; }
+.btn[aria-disabled="true"]:hover { border-color: var(--line-strong); }
+
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Rodapé */
+.foot { margin-top: 32px; text-align: center; font-size: 14px; color: var(--ink-muted); }
+
+@media (min-width: 481px) {
+  .page { padding-top: 64px; padding-bottom: 64px; }
+}
