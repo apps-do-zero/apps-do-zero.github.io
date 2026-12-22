@@ -35,7 +35,7 @@ var ICONES = {
 var REDES = [
   { nome: "Instagram", icone: "instagram", link: "https://www.instagram.com/apps.do.zero/" },
   { nome: "TikTok", icone: "tiktok", link: "https://www.tiktok.com/@apps.do.zero" },
-  { nome: "LinkedIn", icone: "linkedin", link: "COLE_AQUI_O_LINK_DO_PERFIL" }
+  { nome: "LinkedIn", icone: "linkedin", link: "https://www.linkedin.com/in/rafael-dozero-241019458/" }
 ];
 
 function el(tag, classe, texto) {
