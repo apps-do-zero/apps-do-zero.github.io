@@ -22,21 +22,18 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <canvas id="fundo" aria-hidden="true"></canvas>
   <main class="page">
     <header class="top">
       <p class="logo" aria-hidden="true">&lt;/&gt;</p>
-      <h1 class="brand">apps do zero<span class="us">_</span></h1>
-      <p class="tagline">Apps criados do zero, um por vez.</p>
+      <h1 class="brand"><span id="marca">apps do zero</span><span class="us cursor" aria-hidden="true">_</span></h1>
+      <p class="tagline entra" style="--i:3" id="frase">Apps criados do zero, um por vez.</p>
+      <ul class="status entra" style="--i:4" id="status" aria-label="Resumo"></ul>
     </header>
 
     <section aria-labelledby="titulo-apps">
-      <h2 class="section-title" id="titulo-apps">Apps<span class="us">_</span></h2>
+      <h2 class="section-title entra" style="--i:5" id="titulo-apps">Apps<span class="us">_</span></h2>
       <ul class="list" id="apps"></ul>
-    </section>
-
-    <section aria-labelledby="titulo-redes">
-      <h2 class="section-title" id="titulo-redes">Redes<span class="us">_</span></h2>
-      <ul class="list list-tight" id="redes"></ul>
     </section>
 
     <noscript>
@@ -44,8 +41,13 @@
         <a href="https://apps-do-zero.github.io/cofre-zero/">Cofre Zero</a> direto.</p>
     </noscript>
 
+    <footer class="footer entra" style="--i:6">
+      <ul class="social" id="redes" aria-label="Redes sociais"></ul>
+      <p class="signature">um app por vez<span class="us">_</span></p>
+    </footer>
   </main>
 
+  <script src="fundo.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

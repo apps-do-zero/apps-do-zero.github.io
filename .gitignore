@@ -1,0 +1,7 @@
+# Template React/Vite que não faz parte do site
+main/
+
+node_modules/
+.env
+.env.*
+.claude/settings.local.json

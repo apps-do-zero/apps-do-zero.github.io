@@ -32,6 +32,8 @@ var ICONES = {
   linkedin: SVG_ABRE + '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>'
 };
 
+var ICONE_SETA = SVG_ABRE + '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>';
+
 var REDES = [
   { nome: "Instagram", icone: "instagram", link: "https://www.instagram.com/apps.do.zero/" },
   { nome: "TikTok", icone: "tiktok", link: "https://www.tiktok.com/@apps.do.zero" },
@@ -51,36 +53,82 @@ function titulo(nome) {
   return h;
 }
 
+var reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Revela cada card quando ele entra na tela. */
+var observador = null;
+if (!reduzMovimento && "IntersectionObserver" in window) {
+  observador = new IntersectionObserver(function (itens) {
+    itens.forEach(function (item) {
+      if (item.isIntersecting) {
+        item.target.classList.add("in");
+        observador.unobserve(item.target);
+      }
+    });
+  }, { threshold: 0.15 });
+}
+
+function revelar(li, atraso) {
+  if (!observador) return;
+  li.classList.add("reveal");
+  li.style.transitionDelay = atraso + "ms";
+  /* O atraso vale só para a entrada; depois disso o hover não pode herdá-lo. */
+  li.addEventListener("transitionend", function limpar(e) {
+    if (e.target !== li || e.propertyName !== "opacity") return;
+    li.style.transitionDelay = "";
+    li.removeEventListener("transitionend", limpar);
+  });
+  observador.observe(li);
+}
+
+function enderecoCurto(link) {
+  return link.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
+
+function criarPrevia(app) {
+  var prev = el("a", "preview");
+  prev.href = app.link;
+  prev.tabIndex = -1;
+  prev.setAttribute("aria-hidden", "true");
+
+  var barra = el("div", "preview-bar");
+  barra.appendChild(el("i"));
+  barra.appendChild(el("i"));
+  barra.appendChild(el("i"));
+  barra.appendChild(el("span", "preview-url", enderecoCurto(app.link)));
+  prev.appendChild(barra);
+
+  var vista = el("div", "preview-view");
+  var frame = document.createElement("iframe");
+  frame.src = app.link;
+  frame.loading = "lazy";
+  frame.tabIndex = -1;
+  frame.title = "Prévia de " + app.nome;
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  vista.appendChild(frame);
+  prev.appendChild(vista);
+  return prev;
+}
+
 function renderApps() {
   var ul = document.getElementById("apps");
   var primarioFeito = false;
 
-  APPS.forEach(function (app) {
-    var li = el("li", "card");
+  APPS.forEach(function (app, i) {
+    var noAr = app.status === "no-ar" && app.link;
+    var li = el("li", noAr ? "card card-live" : "card card-soon");
     var cab = el("div", "card-head");
     cab.appendChild(titulo(app.nome));
-
-    var noAr = app.status === "no-ar" && app.link;
-    if (!noAr) cab.appendChild(el("span", "badge", "em breve"));
+    cab.appendChild(noAr ? el("span", "badge badge-ok", "no ar") : el("span", "badge", "em breve"));
 
     li.appendChild(cab);
     li.appendChild(el("p", "card-text", app.frase));
 
     if (noAr) {
-      var prev = el("a", "preview");
-      prev.href = app.link;
-      prev.tabIndex = -1;
-      prev.setAttribute("aria-hidden", "true");
-      var frame = document.createElement("iframe");
-      frame.src = app.link;
-      frame.loading = "lazy";
-      frame.tabIndex = -1;
-      frame.title = "Prévia de " + app.nome;
-      frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
-      prev.appendChild(frame);
-      li.appendChild(prev);
+      li.appendChild(criarPrevia(app));
 
       var a = el("a", "btn", "Abrir");
+      a.insertAdjacentHTML("beforeend", ICONE_SETA);
       a.href = app.link;
       a.setAttribute("aria-label", "Abrir " + app.nome);
       if (!primarioFeito) {
@@ -90,6 +138,56 @@ function renderApps() {
       li.appendChild(a);
     }
     ul.appendChild(li);
+    revelar(li, i === 0 ? 0 : 60);
+  });
+}
+
+/* Resumo: quantos apps estão no ar e quantos vêm por aí. */
+function renderStatus() {
+  var ul = document.getElementById("status");
+  var noAr = APPS.filter(function (a) { return a.status === "no-ar" && a.link; }).length;
+  var breve = APPS.length - noAr;
+
+  [[noAr + (noAr === 1 ? " app no ar" : " apps no ar"), "badge badge-ok"],
+   [breve + " em breve", "badge"]].forEach(function (par) {
+    var li = el("li");
+    li.appendChild(el("span", par[1], par[0]));
+    ul.appendChild(li);
+  });
+}
+
+/* Digita o texto letra por letra. O que falta digitar já ocupa espaço (sem pular). */
+function digitar(alvo, texto, passo, fim) {
+  var lido = el("span", "sr-only", texto);
+  var on = el("span");
+  var off = el("span", "t-off", texto);
+  on.setAttribute("aria-hidden", "true");
+  off.setAttribute("aria-hidden", "true");
+  alvo.textContent = "";
+  alvo.appendChild(lido);
+  alvo.appendChild(on);
+  alvo.appendChild(off);
+
+  var n = 0;
+  (function proximo() {
+    n++;
+    on.textContent = texto.slice(0, n);
+    off.textContent = texto.slice(n);
+    if (n < texto.length) setTimeout(proximo, passo);
+    else if (fim) fim();
+  })();
+}
+
+function animarTopo() {
+  if (reduzMovimento) return;
+  var marca = document.getElementById("marca");
+  var frase = document.getElementById("frase");
+  var textoFrase = frase.textContent;
+  frase.style.visibility = "hidden";
+  digitar(marca, marca.textContent, 70, function () {
+    frase.style.visibility = "";
+    frase.style.animation = "none";
+    digitar(frase, textoFrase, 22);
   });
 }
 
@@ -98,9 +196,10 @@ function renderRedes() {
 
   REDES.forEach(function (rede) {
     var li = el("li");
-    var a = el("a", "btn");
+    var a = el("a", "social-link");
     a.insertAdjacentHTML("beforeend", ICONES[rede.icone]);
-    a.appendChild(el("span", "", rede.nome));
+    a.setAttribute("aria-label", rede.nome);
+    a.title = rede.nome;
 
     if (rede.link.indexOf("http") === 0) {
       a.href = rede.link;
@@ -116,5 +215,7 @@ function renderRedes() {
   });
 }
 
+renderStatus();
 renderApps();
 renderRedes();
+animarTopo();
