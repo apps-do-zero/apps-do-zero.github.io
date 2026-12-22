@@ -67,6 +67,19 @@ function renderApps() {
     li.appendChild(el("p", "card-text", app.frase));
 
     if (noAr) {
+      var prev = el("a", "preview");
+      prev.href = app.link;
+      prev.tabIndex = -1;
+      prev.setAttribute("aria-hidden", "true");
+      var frame = document.createElement("iframe");
+      frame.src = app.link;
+      frame.loading = "lazy";
+      frame.tabIndex = -1;
+      frame.title = "Prévia de " + app.nome;
+      frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+      prev.appendChild(frame);
+      li.appendChild(prev);
+
       var a = el("a", "btn", "Abrir");
       a.href = app.link;
       a.setAttribute("aria-label", "Abrir " + app.nome);

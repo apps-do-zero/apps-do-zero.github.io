@@ -23,7 +23,7 @@ body {
 .page {
   max-width: 480px;
   margin: 0 auto;
-  padding: 32px 16px;
+  padding: 20px 16px 32px;
 }
 
 .us { color: var(--green); }
@@ -31,10 +31,10 @@ body {
 a { color: var(--info); }
 
 /* Topo */
-.top { text-align: center; margin-bottom: 32px; }
-.logo { margin: 0 0 8px; font-size: 32px; font-weight: 700; line-height: 1; color: var(--green); }
-.brand { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
-.tagline { margin: 8px 0 0; color: var(--ink-muted); }
+.top { text-align: center; margin-bottom: 20px; }
+.logo { margin: 0 0 4px; font-size: 20px; font-weight: 700; line-height: 1; color: var(--green); }
+.brand { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.tagline { margin: 4px 0 0; font-size: 14px; color: var(--ink-muted); }
 
 /* Seções */
 section { margin-bottom: 32px; }
@@ -55,6 +55,28 @@ section { margin-bottom: 32px; }
 .card-title { margin: 0; font-size: 18px; font-weight: 700; }
 .card-text { margin: 8px 0 0; color: var(--ink-muted); }
 .card .btn { margin-top: 16px; }
+
+/* Prévia do site: o app aberto em tamanho maior e reduzido a 40% */
+.preview {
+  display: block;
+  position: relative;
+  margin-top: 16px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+.preview iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 250%;
+  height: 250%;
+  border: 0;
+  transform: scale(.4);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
 
 /* Badge */
 .badge {
@@ -104,9 +126,10 @@ section { margin-bottom: 32px; }
 
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-/* Rodapé */
-.foot { margin-top: 32px; text-align: center; font-size: 14px; color: var(--ink-muted); }
-
 @media (min-width: 481px) {
   .page { padding-top: 64px; padding-bottom: 64px; }
+  .top { margin-bottom: 32px; }
+  .logo { margin-bottom: 8px; font-size: 32px; }
+  .brand { font-size: 28px; }
+  .tagline { margin-top: 8px; font-size: 16px; }
 }
