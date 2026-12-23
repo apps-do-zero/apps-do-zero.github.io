@@ -23,6 +23,8 @@
   var ultimoToque = -99999;
   var quadro = 0;
   var anterior = 0;
+  var onda = null; /* anel verde que se espalha pela grade (entrada da página no PC) */
+  var LARG = 90;
 
   function sorteia(min, max) { return min + Math.random() * (max - min); }
 
@@ -66,16 +68,25 @@
     ctx.beginPath();
     var perto = [];
     var x, y, dx, dy, d, f;
+    var e, ex, ey, fo, alcance = onda ? Math.sqrt(w * w + h * h) + LARG : 1;
     for (x = PASSO / 2; x < w; x += PASSO) {
       for (y = PASSO / 2; y < h; y += PASSO) {
+        f = 0;
         dx = x - luz.x; dy = y - luz.y;
-        if (dx > RAIO || dx < -RAIO || dy > RAIO || dy < -RAIO) {
-          ctx.rect(x - 1, y - 1, 2, 2);
-          continue;
+        if (dx < RAIO && dx > -RAIO && dy < RAIO && dy > -RAIO) {
+          d = Math.sqrt(dx * dx + dy * dy);
+          if (d < RAIO) f = 1 - d / RAIO;
         }
-        d = Math.sqrt(dx * dx + dy * dy);
-        if (d >= RAIO) { ctx.rect(x - 1, y - 1, 2, 2); continue; }
-        perto.push(x, y, 1 - d / RAIO);
+        if (onda) {
+          ex = x - onda.x; ey = y - onda.y;
+          e = Math.abs(Math.sqrt(ex * ex + ey * ey) - onda.r);
+          if (e < LARG) {
+            fo = (1 - e / LARG) * (1 - .7 * onda.r / alcance);
+            if (fo > f) f = fo;
+          }
+        }
+        if (f > 0) perto.push(x, y, f);
+        else ctx.rect(x - 1, y - 1, 2, 2);
       }
     }
     ctx.fill();
@@ -115,6 +126,11 @@
     luz.x += (alvo.x - luz.x) * .08 * dt;
     luz.y += (alvo.y - luz.y) * .08 * dt;
 
+    if (onda) {
+      onda.r += 15 * dt;
+      if (onda.r > Math.sqrt(w * w + h * h) + LARG) onda = null;
+    }
+
     for (var i = 0; i < glifos.length; i++) {
       var o = glifos[i];
       o.y -= o.v * dt;
@@ -140,6 +156,9 @@
   ajustar();
 
   if (reduz) return; /* Sem movimento: fica o quadro parado, já desenhado. */
+
+  /* Chamado pela página no PC: solta um anel verde a partir de (x, y). */
+  window.fundoOnda = function (x, y) { onda = { x: x, y: y, r: 0 }; };
 
   window.addEventListener("pointermove", function (e) {
     alvo.x = e.clientX;

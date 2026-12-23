@@ -54,6 +54,8 @@ function titulo(nome) {
 }
 
 var reduzMovimento = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* No PC a entrada é mais longa e cheia de etapas (o CSS faz o resto). */
+var ehPC = window.matchMedia && window.matchMedia("(min-width: 960px)").matches;
 
 /* Revela cada card quando ele entra na tela. */
 var observador = null;
@@ -72,6 +74,7 @@ function revelar(li, atraso) {
   if (!observador) return;
   li.classList.add("reveal");
   li.style.transitionDelay = atraso + "ms";
+  li.style.setProperty("--d", atraso + "ms");
   /* O atraso vale só para a entrada; depois disso o hover não pode herdá-lo. */
   li.addEventListener("transitionend", function limpar(e) {
     if (e.target !== li || e.propertyName !== "opacity") return;
@@ -172,7 +175,8 @@ function renderApps() {
       li.appendChild(criarMolde());
     }
     ul.appendChild(li);
-    revelar(li, i === 0 ? 0 : 60);
+    /* No PC os cards entram em fila, depois do topo; no celular, logo que aparecem. */
+    revelar(li, ehPC ? 800 + i * 220 : (i === 0 ? 0 : 60));
   });
 }
 
@@ -183,8 +187,9 @@ function renderStatus() {
   var breve = APPS.length - noAr;
 
   [[noAr + (noAr === 1 ? " app no ar" : " apps no ar"), "badge badge-ok"],
-   [breve + " em breve", "badge"]].forEach(function (par) {
+   [breve + " em breve", "badge"]].forEach(function (par, k) {
     var li = el("li");
+    li.style.setProperty("--k", k);
     li.appendChild(el("span", par[1], par[0]));
     ul.appendChild(li);
   });
@@ -212,8 +217,23 @@ function digitar(alvo, texto, passo, fim) {
   })();
 }
 
+/* PC: o "</>" chega em três peças e solta uma onda verde pela grade do fundo. */
+function animarLogo() {
+  var logo = document.querySelector(".logo");
+  if (!logo) return;
+  logo.textContent = "";
+  ["<", "/", ">"].forEach(function (c, i) {
+    logo.appendChild(el("span", "lg lg-" + "abc".charAt(i), c));
+  });
+  setTimeout(function () {
+    var r = logo.getBoundingClientRect();
+    if (window.fundoOnda) window.fundoOnda(r.left + r.width / 2, r.top + r.height / 2);
+  }, 650);
+}
+
 function animarTopo() {
   if (reduzMovimento) return;
+  if (ehPC) animarLogo();
   var marca = document.getElementById("marca");
   var frase = document.getElementById("frase");
   var textoFrase = frase.textContent;
@@ -228,8 +248,9 @@ function animarTopo() {
 function renderRedes() {
   var ul = document.getElementById("redes");
 
-  REDES.forEach(function (rede) {
+  REDES.forEach(function (rede, k) {
     var li = el("li");
+    li.style.setProperty("--k", k);
     var a = el("a", "social-link");
     a.insertAdjacentHTML("beforeend", ICONES[rede.icone]);
     a.setAttribute("aria-label", rede.nome);
